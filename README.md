@@ -86,4 +86,5 @@ Features: synced Bank and Year slicers across all pages (single-select year), co
 Power BI Desktop · Power Query · DAX · Excel
 
 ## Author
-**Your Name** – [LinkedIn](https://www.linkedin.com/in/your-profile)
+Nanthakumar Bavithiran
+Linkedin:- https://www.linkedin.com/in/nanthakumar-bavithiran-8b3a472b4
