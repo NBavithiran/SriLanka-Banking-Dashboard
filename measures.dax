@@ -1,0 +1,70 @@
+// ============================================================
+// Sri Lanka Banking Sector Dashboard - DAX Measures
+// Data: BankData (fact table), Banks (dimension table)
+// Tip: create a blank table called _Measures and store these in it.
+// Tip: use Banks[Bank] (not BankData[Bank]) in slicers and visuals.
+// ============================================================
+
+// ---------- Size ----------
+Total Assets = SUM ( BankData[Total_Assets] )
+
+Total Loans = SUM ( BankData[Loans] )
+
+Total Deposits = SUM ( BankData[Deposits] )
+
+Total Equity = SUM ( BankData[Equity] )
+
+Asset Market Share % =
+DIVIDE (
+    [Total Assets],
+    CALCULATE ( [Total Assets], REMOVEFILTERS ( Banks[Bank] ) )
+)
+
+Asset Rank =
+RANKX ( ALL ( Banks[Bank] ), [Total Assets], , DESC, DENSE )
+
+// ---------- Profitability ----------
+Total PBT = SUM ( BankData[PBT] )
+
+Total PAT = SUM ( BankData[PAT] )
+
+Total NII = SUM ( BankData[Net_Interest_Income] )
+
+Avg ROE % = AVERAGE ( BankData[ROE] )
+
+Avg NIM % = AVERAGE ( BankData[NIM] )
+
+ROA % = DIVIDE ( [Total PAT], [Total Assets] )
+
+// ---------- Efficiency ----------
+Avg Cost to Income % = AVERAGE ( BankData[Cost_to_Income] )
+
+// ---------- Asset quality & capital ----------
+Avg Stage 3 Ratio % = AVERAGE ( BankData[Stage3_Ratio] )
+
+Avg CAR % = AVERAGE ( BankData[CAR] )
+
+CAR Regulatory Minimum % = 0.125    // CBSL minimum total capital ratio in 2025, as stated in the banks' 2025 reports
+
+Loan to Deposit % = DIVIDE ( [Total Loans], [Total Deposits] )
+
+// ---------- Growth ----------
+PAT LY =
+VAR CurrentYear = MAX ( BankData[Year] )
+RETURN
+    CALCULATE ( [Total PAT], BankData[Year] = CurrentYear - 1 )
+
+PAT Growth % = DIVIDE ( [Total PAT] - [PAT LY], [PAT LY] )
+
+Assets LY =
+VAR CurrentYear = MAX ( BankData[Year] )
+RETURN
+    CALCULATE ( [Total Assets], BankData[Year] = CurrentYear - 1 )
+
+Asset Growth % = DIVIDE ( [Total Assets] - [Assets LY], [Assets LY] )
+
+PAT CAGR 2021-2025 % =
+VAR StartPAT = CALCULATE ( [Total PAT], BankData[Year] = 2021 )
+VAR EndPAT   = CALCULATE ( [Total PAT], BankData[Year] = 2025 )
+RETURN
+    IF ( StartPAT > 0, ( EndPAT / StartPAT ) ^ ( 1 / 4 ) - 1 )
